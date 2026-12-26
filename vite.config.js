@@ -8,7 +8,9 @@ import { exts } from './common/config.js';
 
 const r = p => path.resolve(__dirname, p);
 const pkg = JSON.parse(fs.readFileSync(r('package.json'), 'utf8'));
-const config = JSON.parse(fs.readFileSync(r('config.json'), 'utf8'));
+// config.json 是环境配置不进 git（CI/新 clone 没有），与 make-dist.js 同策略回退到模板
+const configPath = fs.existsSync(r('config.json')) ? 'config.json' : 'config_example.json';
+const config = fs.existsSync(r(configPath)) ? JSON.parse(fs.readFileSync(r(configPath), 'utf8')) : {};
 
 /**
  * 生成 client/plugin-module.js（替代原 ykit.config.js 的 initPlugins）
