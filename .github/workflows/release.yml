@@ -1,0 +1,40 @@
+name: Release
+
+# 推送 1.x.y 格式的 tag（如 1.20.0）时触发自动构建并发 Release
+on:
+  push:
+    tags:
+      - '1.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # --ignore-scripts：跳过 package.json 的 install 脚本（server/install.js 需要连接 MongoDB，CI 环境没有数据库）
+      - run: npm ci --ignore-scripts --legacy-peer-deps
+
+      # vite build 出前端产物 + make-dist.js 组装 dist/（含生产依赖 node_modules）
+      - run: npm run build
+
+      # 用 tag 号同步 dist 内 package.json 的版本号，保证运行时展示的版本与 tag 一致
+      - name: 同步版本号
+        run: node -e "const f='dist/package.json';const p=require('./'+f);p.version=process.env.GITHUB_REF_NAME;require('fs').writeFileSync(f,JSON.stringify(p,null,2)+'\n')"
+
+      - name: 打包压缩
+        run: cd dist && zip -qr ../yapi-${{ github.ref_name }}.zip .
+
+      - name: 发布 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: yapi-${{ github.ref_name }}.zip
+          generate_release_notes: true

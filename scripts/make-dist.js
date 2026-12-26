@@ -33,7 +33,8 @@ for (const f of COPY_FILES) {
 
 // 只装生产依赖，vite/babel 等开发工具不进 dist
 // 依赖全为纯 JS，node_modules 直接随包带走，目标机器无需 npm install
-const res = spawnSync('npm', ['ci', '--omit=dev', '--legacy-peer-deps', '--loglevel=error'], {
+// --ignore-scripts：跳过 install 脚本（server/install.js 需连接 MongoDB 初始化，装依赖时不应触发）
+const res = spawnSync('npm', ['ci', '--omit=dev', '--ignore-scripts', '--legacy-peer-deps', '--loglevel=error'], {
   cwd: DIST,
   stdio: 'inherit',
   shell: true
