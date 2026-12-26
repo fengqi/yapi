@@ -281,9 +281,10 @@ class interfaceController extends baseController {
     yapi.emitHook('interface_add', result).then();
     this.catModel.get(params.catid).then(cate => {
       let username = this.getUsername();
+      // 分类可能已被删除，做空值兜底避免进程崩溃
       let title = `<a href="/user/profile/${this.getUid()}">${username}</a> 为分类 <a href="/project/${
         params.project_id
-      }/interface/api/cat_${params.catid}">${cate.name}</a> 添加了接口 <a href="/project/${
+      }/interface/api/cat_${params.catid}">${cate ? cate.name : params.catid}</a> 添加了接口 <a href="/project/${
         params.project_id
       }/interface/api/${result._id}">${data.title}</a> `;
 
@@ -763,18 +764,19 @@ class interfaceController extends baseController {
       if (diffView2.length <= 0) {
           return; // 没有变化时，不写日志
       }
+      // 分类可能已被删除，做空值兜底避免进程崩溃
       yapi.commons.saveLog({
-        content: `<a href="/user/profile/${this.getUid()}">${username}</a> 
-                    更新了分类 <a href="/project/${cate.project_id}/interface/api/cat_${
+        content: `<a href="/user/profile/${this.getUid()}">${username}</a>
+                    更新了分类 <a href="/project/${cate ? cate.project_id : interfaceData.project_id}/interface/api/cat_${
           data.catid
-        }">${cate.name}</a> 
-                    下的接口 <a href="/project/${cate.project_id}/interface/api/${id}">${
+        }">${cate ? cate.name : data.catid}</a>
+                    下的接口 <a href="/project/${cate ? cate.project_id : interfaceData.project_id}/interface/api/${id}">${
           interfaceData.title
         }</a><p>${params.message}</p>`,
         type: 'project',
         uid: this.getUid(),
         username: username,
-        typeid: cate.project_id,
+        typeid: cate ? cate.project_id : interfaceData.project_id,
         data: logData
       });
     });
@@ -862,6 +864,10 @@ class interfaceController extends baseController {
 
       let data = await this.Model.get(id);
 
+      if (!data) {
+        return (ctx.body = yapi.commons.resReturn(null, 400, '不存在的接口'));
+      }
+
       if (data.uid != this.getUid()) {
         let auth = await this.checkAuth(data.project_id, 'project', 'danger');
         if (!auth) {
@@ -876,13 +882,14 @@ class interfaceController extends baseController {
       let username = this.getUsername();
       this.catModel.get(data.catid).then(cate => {
         yapi.commons.saveLog({
+          // 分类可能已被删除，做空值兜底避免进程崩溃
           content: `<a href="/user/profile/${this.getUid()}">${username}</a> 删除了分类 <a href="/project/${
-            cate.project_id
-          }/interface/api/cat_${data.catid}">${cate.name}</a> 下的接口 "${data.title}"`,
+            cate ? cate.project_id : data.project_id
+          }/interface/api/cat_${data.catid}">${cate ? cate.name : data.catid}</a> 下的接口 "${data.title}"`,
           type: 'project',
           uid: this.getUid(),
           username: username,
-          typeid: cate.project_id
+          typeid: cate ? cate.project_id : data.project_id
         });
       });
       this.projectModel.up(data.project_id, { up_time: new Date().getTime() }).then();
