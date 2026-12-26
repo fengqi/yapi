@@ -1,7 +1,8 @@
 import { message } from 'antd';
-import run from './run';
+// run.js 是 CJS，dev 下经 optimizeDeps 预打包转 ESM；相对路径导入不会被改写，必须走 alias
+import run from 'exts/yapi-plugin-import-swagger/run.js';
 
-module.exports = function() {
+export default function() {
   this.bindHook('import_data', function(importDataModule) {
     if (!importDataModule || typeof importDataModule !== 'object') {
       console.error('importDataModule 参数Must be Object Type');

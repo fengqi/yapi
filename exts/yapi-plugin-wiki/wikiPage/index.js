@@ -4,7 +4,8 @@ import { connect } from 'react-redux';
 import axios from 'axios';
 import PropTypes from 'prop-types';
 import './index.scss';
-import { timeago } from '../../../common/utils';
+// 带 .js 才能与 optimizeDeps.include 键精确匹配（dev 下 CJS 预打包改写依赖 specifier 一致）
+import { timeago } from 'common/utils.js';
 import { Link } from 'react-router-dom';
 import WikiView from './View.js';
 import WikiEditor from './Editor.js';
