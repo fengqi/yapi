@@ -3,16 +3,35 @@ const yapi = require('../yapi')
 const crypto = require('crypto');
 
 /*
- 下面是使用加密算法
+  Node 22+ 移除了 crypto.createCipher/createDecipher，这里用 createCipheriv 复刻其行为：
+  createCipher('aes192', password) 内部是 OpenSSL EVP_BytesToKey(MD5, salt=null, 1 轮)
+  派生出 24 字节 key + 16 字节 iv，再 aes-192-cbc 加密（PKCS7 填充）。
+  按同样方式派生后，历史上由 createCipher 生成的 token 仍可正常解密，无需失效。
 */
+const deriveKeyIv = function(password, keyLen, ivLen) {
+  const pass = Buffer.from(password, 'utf8');
+  const chunks = [];
+  let prev = Buffer.alloc(0);
+  let total = 0;
+  while (total < keyLen + ivLen) {
+    const hash = crypto.createHash('md5');
+    hash.update(Buffer.concat([prev, pass]));
+    prev = hash.digest();
+    chunks.push(prev);
+    total += prev.length;
+  }
+  const material = Buffer.concat(chunks);
+  return {
+    key: material.subarray(0, keyLen),
+    iv: material.subarray(keyLen, keyLen + ivLen)
+  };
+};
 
 // 创建加密算法
 const aseEncode = function(data, password) {
+  const { key, iv } = deriveKeyIv(password, 24, 16);
+  const cipher = crypto.createCipheriv('aes192', key, iv);
 
-  // 如下方法使用指定的算法与密码来创建cipher对象
-  const cipher = crypto.createCipher('aes192', password);
-
-  // 使用该对象的update方法来指定需要被加密的数据
   let crypted = cipher.update(data, 'utf-8', 'hex');
 
   crypted += cipher.final('hex');
@@ -22,22 +41,14 @@ const aseEncode = function(data, password) {
 
 // 创建解密算法
 const aseDecode = function(data, password) {
-  /* 
-   该方法使用指定的算法与密码来创建 decipher对象, 第一个算法必须与加密数据时所使用的算法保持一致;
-   第二个参数用于指定解密时所使用的密码，其参数值为一个二进制格式的字符串或一个Buffer对象，该密码同样必须与加密该数据时所使用的密码保持一致
-  */
-  const decipher = crypto.createDecipher('aes192', password);
+  const { key, iv } = deriveKeyIv(password, 24, 16);
+  const decipher = crypto.createDecipheriv('aes192', key, iv);
 
-  /*
-   第一个参数为一个Buffer对象或一个字符串，用于指定需要被解密的数据
-   第二个参数用于指定被解密数据所使用的编码格式，可指定的参数值为 'hex', 'binary', 'base64'等，
-   第三个参数用于指定输出解密数据时使用的编码格式，可选参数值为 'utf-8', 'ascii' 或 'binary';
-  */
   let decrypted = decipher.update(data, 'hex', 'utf-8');
 
   decrypted += decipher.final('utf-8');
   return decrypted;
-}; 
+};
 
 const defaultSalt = 'abcde';
 
@@ -53,7 +64,7 @@ exports.parseToken = function parseToken(token){
   let tokens;
   try{
     tokens = aseDecode(token, yapi.WEBCONFIG.passsalt)
-  }catch(e){}  
+  }catch(e){}
   if(tokens && typeof tokens === 'string' && tokens.indexOf('|') > 0){
     tokens = tokens.split('|')
     return {
@@ -62,6 +73,5 @@ exports.parseToken = function parseToken(token){
     }
   }
   return false;
-  
-}
 
+}
