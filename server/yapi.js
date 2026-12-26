@@ -1,16 +1,21 @@
 const path = require('path');
 const fs = require('fs-extra');
 const nodemailer = require('nodemailer');
-const config = require('../../config.json');
-
-let insts = new Map();
-let mail;
 
 const WEBROOT = path.resolve(__dirname, '..'); //路径
 const WEBROOT_SERVER = __dirname;
-const WEBROOT_RUNTIME = path.resolve(__dirname, '../..');
+// 源码目录运行：运行时目录（日志、init.lock 等）固定在仓库根，config.json 也按仓库根解析
+const WEBROOT_RUNTIME = WEBROOT;
 const WEBROOT_LOG = path.join(WEBROOT_RUNTIME, 'log');
+const config = require(path.join(WEBROOT, 'config.json'));
+// PORT 环境变量优先于 config.json（nodemon.json 里 dev 模式用它把后端挪到 3001，给 vite dev server 让出 3000）
+if (process.env.PORT) {
+  config.port = Number(process.env.PORT);
+}
 const WEBCONFIG = config;
+
+let insts = new Map();
+let mail;
 
 fs.ensureDirSync(WEBROOT_LOG);
 
