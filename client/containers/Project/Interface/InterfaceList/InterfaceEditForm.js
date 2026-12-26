@@ -13,15 +13,15 @@ import AceEditor from 'client/components/AceEditor/AceEditor';
 import axios from 'axios';
 import { MOCK_SOURCE } from '../../../../constants/variable.js';
 import Editor from 'common/tui-editor/dist/tui-editor-Editor-all.min.js';
-const jSchema = require('json-schema-editor-visual');
+import jSchema from 'json-schema-editor-visual';
 const ResBodySchema = jSchema({ lang: 'zh_CN', mock: MOCK_SOURCE });
 const ReqBodySchema = jSchema({ lang: 'zh_CN', mock: MOCK_SOURCE });
 const TabPane = Tabs.TabPane;
 
 
-require('common/tui-editor/dist/tui-editor.min.css'); // editor ui
-require('common/tui-editor/dist/tui-editor-contents.min.css'); // editor content
-require('./editor.css');
+import '../../../../../common/tui-editor/dist/tui-editor.min.css'; // editor ui
+import '../../../../../common/tui-editor/dist/tui-editor-contents.min.css'; // editor content
+import './editor.css';
 
 
 function checkIsJsonSchema(json) {

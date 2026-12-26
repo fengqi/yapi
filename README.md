@@ -29,7 +29,7 @@ YApi 是<strong>高效</strong>、<strong>易用</strong>、<strong>功能强大
 
 ### 内网部署
 #### 环境要求
-* nodejs（7.6+)
+* nodejs（24+，本仓库已移除前端构建链，仅需运行后端）
 * mongodb（2.6+）
 * git
 #### 安装

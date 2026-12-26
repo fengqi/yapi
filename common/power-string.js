@@ -8,52 +8,51 @@ const segmentSeparateChar = '|';
 const methodAndArgsSeparateChar = ':';
 const argsSeparateChar = ',';
 
-const md5 = require('md5');
-const sha = require('sha.js');
+// 用 crypto-js 替代 md5/sha.js：两者依赖 Node Buffer，浏览器 bundle 里会崩溃
+const CryptoJS = require('crypto-js');
+
+// 把 sha.js 风格的算法名（sha1/sha224/...）映射到 crypto-js 的哈希函数
+function shaAlgo(arg) {
+  const name = 'SHA' + String(arg || '').replace(/^sha/i, '');
+  if (typeof CryptoJS[name] !== 'function') {
+    throw new Error('unsupported sha algorithm: ' + arg);
+  }
+  return CryptoJS[name];
+}
+
+// js-base64 自带浏览器 fallback（atob/btoa），无需替换
 const Base64 = require('js-base64').Base64;
 
 const stringHandles = {
   md5: function(str) {
-    return md5(str);
+    return CryptoJS.MD5('' + str).toString();
   },
 
   sha: function(str, arg) {
-    return sha(arg)
-      .update(str)
-      .digest('hex');
+    return shaAlgo(arg)('' + str).toString();
   },
 
   /**
    * type: sha1 sha224 sha256 sha384 sha512
    */
   sha1: function(str) {
-    return sha('sha1')
-      .update(str)
-      .digest('hex');
+    return shaAlgo('sha1')('' + str).toString();
   },
 
   sha224: function(str) {
-    return sha('sha224')
-      .update(str)
-      .digest('hex');
+    return shaAlgo('sha224')('' + str).toString();
   },
 
   sha256: function(str) {
-    return sha('sha256')
-      .update(str)
-      .digest('hex');
+    return shaAlgo('sha256')('' + str).toString();
   },
 
   sha384: function(str) {
-    return sha('sha384')
-      .update(str)
-      .digest('hex');
+    return shaAlgo('sha384')('' + str).toString();
   },
 
   sha512: function(str) {
-    return sha('sha512')
-      .update(str)
-      .digest('hex');
+    return shaAlgo('sha512')('' + str).toString();
   },
 
   base64: function(str) {

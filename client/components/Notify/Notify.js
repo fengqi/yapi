@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
-import axios from 'axios';
-import { Alert, message } from 'antd';
+import { Alert } from 'antd';
 
+// 原版会请求 fastmock.site 检测新版本并弹升级提示条，该第三方服务已停服（永远 404 + CORS 报错），检测逻辑已移除
 export default class Notify extends Component {
   constructor(props) {
     super(props);
@@ -9,17 +9,6 @@ export default class Notify extends Component {
       newVersion: process.env.version,
       version: process.env.version
     };
-  }
-
-  componentDidMount() {
-    const versions = 'https://www.fastmock.site/mock/1529fa78fa4c4880ad153d115084a940/yapi/versions';
-    axios.get(versions).then(req => {
-      if (req.status === 200) {
-        this.setState({ newVersion: req.data.data[0] });
-      } else {
-        message.error('无法获取新版本信息！');
-      }
-    });
   }
 
   render() {

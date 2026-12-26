@@ -26,18 +26,12 @@ import CheckCrossInstall, { initCrossRequest } from './CheckCrossInstall.js';
 import './Postman.scss';
 import ProjectEnv from '../../containers/Project/Setting/ProjectEnv/index.js';
 import json5 from 'json5';
-const { handleParamsValue, ArrayToObject, schemaValidator } = require('common/utils.js');
-const {
-  handleParams,
-  checkRequestBodyIsRaw,
-  handleContentType,
-  crossRequest,
-  checkNameIsExistInArray
-} = require('common/postmanLib.js');
+import { handleParamsValue, ArrayToObject, schemaValidator } from 'common/utils.js';
+import { handleParams, checkRequestBodyIsRaw, handleContentType, crossRequest, checkNameIsExistInArray } from 'common/postmanLib.js';
 
-const plugin = require('client/plugin.js');
+import plugin from 'client/plugin.js';
 
-const createContext = require('common/createContext')
+import createContext from 'common/createContext';
 
 const HTTP_METHOD = constants.HTTP_METHOD;
 const InputGroup = Input.Group;
