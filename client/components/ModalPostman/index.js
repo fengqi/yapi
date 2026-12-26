@@ -7,7 +7,7 @@ import MethodsList from './MethodsList.js';
 import VariablesSelect from './VariablesSelect.js';
 import { trim } from '../../common.js';
 
-const { handleParamsValue } = require('common/utils.js');
+import { handleParamsValue } from 'common/utils.js';
 const Panel = Collapse.Panel;
 
 // 深拷贝

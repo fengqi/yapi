@@ -3,18 +3,19 @@ import { Timeline, Spin, Row, Col, Tag, Avatar, Button, Modal, AutoComplete } fr
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { formatTime } from '../../common.js';
-import showDiffMsg from '../../../common/diff-view.js';
+import showDiffMsg from 'common/diff-view.js';
 import variable from '../../constants/variable';
 import { Link } from 'react-router-dom';
 import { fetchNewsData, fetchMoreNews } from '../../reducer/modules/news.js';
 import { fetchInterfaceList } from '../../reducer/modules/interface.js';
 import ErrMsg from '../ErrMsg/ErrMsg.js';
-const jsondiffpatch = require('jsondiffpatch/dist/jsondiffpatch.umd.js');
-const formattersHtml = jsondiffpatch.formatters.html;
+// 该 UMD 的 CJS 分支以 factory(exports) 填充具名导出，module.exports 本身是空对象，必须用具名导入
+import { diff as jsondiffpatchDiff, formatters } from 'jsondiffpatch/dist/jsondiffpatch.umd.js';
+const formattersHtml = formatters.html;
 import 'jsondiffpatch/dist/formatters-styles/annotated.css';
 import 'jsondiffpatch/dist/formatters-styles/html.css';
 import './TimeLine.scss';
-import { timeago } from '../../../common/utils.js';
+import { timeago } from 'common/utils.js';
 
 // const Option = AutoComplete.Option;
 const { Option, OptGroup } = AutoComplete;
@@ -215,7 +216,7 @@ class TimeTree extends Component {
     if (this.state.loading) {
       pending = <Spin />;
     }
-    let diffView = showDiffMsg(jsondiffpatch, formattersHtml, curDiffData);
+    let diffView = showDiffMsg(jsondiffpatchDiff, formattersHtml, curDiffData);
 
     return (
       <section className="news-timeline">

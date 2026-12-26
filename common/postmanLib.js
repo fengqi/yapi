@@ -1,5 +1,5 @@
 const { isJson5, json_parse, handleJson, joinPath, safeArray } = require('./utils');
-const constants = require('../client/constants/variable.js');
+const constants = require('./variable.js');
 const _ = require('underscore');
 const URL = require('url');
 const utils = require('./power-string.js').utils;
@@ -302,7 +302,9 @@ async function crossRequest(defaultOptions, preScript, afterScript, commonContex
 
   let scriptEnable = false;
   try {
-    const yapi = require('../server/yapi');
+    // 动态拼接路径避免打包器把 server/yapi.js 静态打进浏览器产物（其顶层有 fs/nodemailer 副作用）
+    // server 上该 require 正常解析；浏览器里抛 ReferenceError 被 catch，scriptEnable 保持 false
+    const yapi = require('../server' + '/yapi');
     scriptEnable = yapi.WEBCONFIG.scriptEnable === true;
   } catch (err) {}
 

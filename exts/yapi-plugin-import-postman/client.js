@@ -1,8 +1,8 @@
 import { message } from 'antd';
 import URL from 'url';
 import _ from 'underscore';
-const GenerateSchema = require('generate-schema/src/schemas/json.js');
-import { json_parse } from '../../common/utils.js';
+import GenerateSchema from 'generate-schema/src/schemas/json.js';
+import { json_parse } from 'common/utils.js';
 
 function postman(importDataModule) {
   var folders = [];
@@ -262,6 +262,6 @@ function postman(importDataModule) {
   };
 }
 
-module.exports = function() {
+export default function() {
   this.bindHook('import_data', postman);
 };

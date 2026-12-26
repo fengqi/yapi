@@ -1,7 +1,7 @@
 import { message } from 'antd';
 import URL from 'url';
-const GenerateSchema = require('generate-schema/src/schemas/json.js');
-import { json_parse, unbase64 } from '../../common/utils.js';
+import GenerateSchema from 'generate-schema/src/schemas/json.js';
+import { json_parse, unbase64 } from 'common/utils.js';
 
 const transformJsonToSchema = json => {
   json = json || {};
@@ -224,6 +224,6 @@ function postman(importDataModule) {
   };
 }
 
-module.exports = function() {
+export default function() {
   this.bindHook('import_data', postman);
 };

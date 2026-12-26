@@ -1,5 +1,7 @@
 let hooks, pluginModule;
 
+import pluginModuleList from './plugin-module.js';
+
 /**
  * type component  组件
  *      listener   监听函数
@@ -290,13 +292,6 @@ pluginModule = {
   bindHook: bindHook,
   emitHook: emitHook
 };
-let pluginModuleList;
-try {
-  pluginModuleList = require('./plugin-module.js');
-} catch (err) {
-  pluginModuleList = {};
-}
-
 Object.keys(pluginModuleList).forEach(plugin => {
   if (!pluginModuleList[plugin]) return null;
   if (pluginModuleList[plugin] && typeof pluginModuleList[plugin].module === 'function') {
@@ -304,4 +299,4 @@ Object.keys(pluginModuleList).forEach(plugin => {
   }
 });
 
-module.exports = pluginModule;
+export default pluginModule;
