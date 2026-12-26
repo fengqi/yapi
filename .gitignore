@@ -38,6 +38,12 @@ node_modules/
 runtime/
 /prd/
 /dev/
+/dist/
+/static/prd/
+/static/index.html
+/config.json
+/init.lock
+/static/*.png
 .tags
 .tags1
 tsconfig.json
