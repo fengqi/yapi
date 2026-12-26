@@ -23,12 +23,14 @@ jobs:
       # --ignore-scripts：跳过 package.json 的 install 脚本（server/install.js 需要连接 MongoDB，CI 环境没有数据库）
       - run: npm ci --ignore-scripts --legacy-peer-deps
 
+      # 用 tag 号设置构建版本（npm version 会同步更新 package.json 与 package-lock.json，
+      # 前端 process.env.version 构建期烧入 bundle，make-dist 拷贝的 package.json 也自带 tag 版本；
+      # 仓库 package.json 无需在发版前手动提号）
+      - name: 设置构建版本
+        run: npm version ${{ github.ref_name }} --no-git-tag-version --allow-same-version
+
       # vite build 出前端产物 + make-dist.js 组装 dist/（含生产依赖 node_modules）
       - run: npm run build
-
-      # 用 tag 号同步 dist 内 package.json 的版本号，保证运行时展示的版本与 tag 一致
-      - name: 同步版本号
-        run: node -e "const f='dist/package.json';const p=require('./'+f);p.version=process.env.GITHUB_REF_NAME;require('fs').writeFileSync(f,JSON.stringify(p,null,2)+'\n')"
 
       - name: 打包压缩
         run: cd dist && zip -qr ../yapi-${{ github.ref_name }}.zip .
