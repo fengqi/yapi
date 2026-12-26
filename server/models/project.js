@@ -82,6 +82,10 @@ class projectModel extends baseModel {
   }
 
   handleEnvNullData(data){
+    // 项目不存在时 findOne 返回 null，直接透传给调用方
+    if (!data) {
+      return null;
+    }
     data = data.toObject();
     data.toObject = ()=> data;
     let isFix = false;

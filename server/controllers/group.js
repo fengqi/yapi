@@ -134,23 +134,18 @@ class groupController extends baseController {
 
     let owners = [];
 
-    if(params.owner_uids.length === 0){
-      params.owner_uids.push(
-        this.getUid()
-      )
+    // owner_uids 为可选参数，未传或为空时默认以当前用户为组长
+    if (!params.owner_uids || params.owner_uids.length === 0) {
+      params.owner_uids = [this.getUid()];
     }
 
-    if (params.owner_uids) {
-      for (let i = 0, len = params.owner_uids.length; i < len; i++) {
-        let id = params.owner_uids[i];
-        let groupUserdata = await this.getUserdata(id, 'owner');
-        if (groupUserdata) {
-          owners.push(groupUserdata);
-        }
+    for (let i = 0, len = params.owner_uids.length; i < len; i++) {
+      let id = params.owner_uids[i];
+      let groupUserdata = await this.getUserdata(id, 'owner');
+      if (groupUserdata) {
+        owners.push(groupUserdata);
       }
-    }
-
-    let groupInst = yapi.getInst(groupModel);
+    }    let groupInst = yapi.getInst(groupModel);
 
     let checkRepeat = await groupInst.checkRepeat(params.group_name);
 
