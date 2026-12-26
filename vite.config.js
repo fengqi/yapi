@@ -114,12 +114,6 @@ export default defineConfig({
       config.versionNotify === undefined ? true : config.versionNotify
     )
   },
-  css: {
-    preprocessorOptions: {
-      // antd 3 主题 less 内含 JS 表达式（colorPalette），必须开启
-      less: { javascriptEnabled: true }
-    }
-  },
   optimizeDeps: {
     include: [...commonDeps, 'json-schema-editor-visual'],
     esbuildOptions: {
